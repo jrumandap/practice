@@ -45,7 +45,7 @@ body.login-page {
   border-color: #4f46e5;
   border-radius: 0.75rem;
   font-weight: 600;
-  padding: 0.75rem 1.25rem;
+  padding: 0.65rem 1.25rem;
   transition: all 0.2s ease;
 }
 
@@ -75,105 +75,110 @@ body.login-page {
 }
 
 body.dashboard-page {
-  background-color: #f3f4f6 !important;
+  background-color: #f1f5f9 !important;
   color: #111827;
 }
 
-.navbar {
-  background: #0f172a !important;
+.dashboard-page .navbar {
+  background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%) !important;
   padding: 0.85rem 1.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
 }
 
-.navbar-brand {
+.dashboard-page .navbar-brand {
   font-weight: 700;
   letter-spacing: -0.02em;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  color: #ffffff !important;
+}
+
+.dashboard-page .navbar .btn-outline-light {
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.dashboard-page .navbar .btn-outline-light:hover {
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
 .dashboard-page .card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e2e8f0;
   border-radius: 1rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05) !important;
   overflow: hidden;
 }
 
 .dashboard-page .card-header {
-  border-bottom: 1px solid #e5e7eb;
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0;
   padding: 1.15rem 1.5rem !important;
 }
 
 .dashboard-page .card-header h5 {
-  color: #111827 !important;
-  font-size: 1.1rem;
+  color: #4f46e5 !important;
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
 }
 
-.url-bar .form-control {
+.dashboard-page .card-body {
+  padding: 1.5rem;
+}
+
+.dashboard-page .input-group .form-control {
   border-radius: 0.75rem 0 0 0.75rem;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid #cbd5e1;
   padding: 0.7rem 1rem;
   font-size: 0.95rem;
-}
-
-.url-bar .form-control:focus {
-  border-color: #4f46e5;
-  box-shadow: none;
-}
-
-.url-bar .btn-primary {
-  border-radius: 0 0.75rem 0.75rem 0;
-  padding: 0.7rem 1.5rem;
-}
-
-.device-controls {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  background: #f8fafc;
-  padding: 0.4rem;
-  border-radius: 0.85rem;
-  border: 1px solid #e5e7eb;
-}
-
-.device-btn {
-  background: transparent;
-  color: #6b7280;
-  border: none;
-  border-radius: 0.6rem;
-  padding: 0.5rem 1rem;
-  font-weight: 500;
-  font-size: 0.875rem;
   transition: all 0.2s ease;
 }
 
-.device-btn:hover {
-  color: #111827;
-  background: #e2e8f0;
+.dashboard-page .input-group .form-control:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
 }
 
-.device-btn.active {
-  background: #ffffff;
-  color: #4f46e5;
+.dashboard-page .input-group .btn-primary {
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.7rem 1.4rem;
+}
+
+.dashboard-page .btn-secondary {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.95rem;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-size: 0.85rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
 }
 
-.preview-stage {
-  background-color: #e2e8f0;
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+.dashboard-page .btn-secondary:hover,
+.dashboard-page .btn-secondary:focus {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.25);
+}
+
+.dashboard-page .card-body > .text-center.bg-white {
+  background-color: #e2e8f0 !important;
+  background-image: radial-gradient(#94a3b8 1px, transparent 1px);
   background-size: 16px 16px;
-  border-radius: 0.85rem;
-  padding: 1.5rem;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0.9rem !important;
+  padding: 1.5rem !important;
   min-height: 640px;
 }
 
 #previewFrame {
-  background: #ffffff;
+  background-color: #ffffff;
   border: 1px solid #cbd5e1 !important;
-  border-radius: 0.75rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  border-radius: 0.75rem !important;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
   transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }

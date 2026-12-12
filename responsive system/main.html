@@ -11,38 +11,47 @@
 
 <body class="dashboard-page">
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="#">Responsive System</a>
-      <a href="index.html" class="btn btn-outline-light btn-sm">Logout</a>
+  <nav class="navbar bg-white border-bottom">
+    <div class="container-xl">
+      <a class="navbar-brand fw-bold" href="#">Responsive System</a>
+      <a href="index.html" class="btn btn-outline-secondary btn-sm">Logout</a>
     </div>
   </nav>
 
-  <div class="container mt-4">
-    <div class="card shadow-sm mb-4">
-      <div class="card-header bg-white py-3">
-        <h5 class="mb-0 fw-bold text-primary">Check Responsive</h5>
+  <div class="container-xl py-4">
+
+    <section class="card panel mb-4">
+      <div class="card-header">
+        <h2 class="panel-title">Check Responsive</h2>
       </div>
       <div class="card-body">
-
         <div class="input-group mb-3">
-          <input type="text" id="urlInput" class="form-control"
-            placeholder="Paste link or local path here">
-          <button class="btn btn-primary" type="button" onclick="loadLink()">Load Site</button>
+          <input type="text" id="urlInput" class="form-control" placeholder="Paste link or local path here"
+            aria-label="Website link or local path">
+          <button class="btn btn-primary" type="button" id="loadBtn" onclick="loadLink()">Load Site</button>
         </div>
 
-        <div class="mb-3 text-center">
-          <button class="btn btn-secondary btn-sm me-2 mb-2" onclick="changeSize('360px', '800px')">📱 Phone</button>
-          <button class="btn btn-secondary btn-sm me-2 mb-2" onclick="changeSize('800px', '1280px')">📱 Tablet</button>
-          <button class="btn btn-secondary btn-sm mb-2" onclick="changeSize('1366px', '768px')">💻 Laptop</button>
+        <div class="device-controls d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" class="btn btn-device" data-device="phone" onclick="changeSize('360px', '800px', this)">📱 Phone</button>
+          <button type="button" class="btn btn-device" data-device="tablet" onclick="changeSize('800px', '1280px', this)">📱 Tablet</button>
+          <button type="button" class="btn btn-device" data-device="laptop" onclick="changeSize('1366px', '768px', this)">💻 Laptop</button>
+          <button type="button" class="btn btn-device btn-rotate" id="rotateBtn" onclick="rotateFrame()">🔄 Rotate</button>
         </div>
-
-        <div class="text-center bg-white p-2 border rounded shadow-sm d-flex justify-content-center overflow-auto">
-          <iframe id="previewFrame" style="width: 100%; height: 600px; border: 1px solid #ccc;" src=""></iframe>
-        </div>
-
       </div>
-    </div>
+    </section>
+
+    <section class="card panel">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="panel-title">Preview</h2>
+        <span id="sizeLabel" class="size-label"></span>
+      </div>
+      <div class="card-body preview-area">
+        <div class="preview-stage d-flex justify-content-center overflow-auto">
+          <iframe id="previewFrame" title="Site preview" src=""></iframe>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

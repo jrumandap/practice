@@ -56,6 +56,8 @@
           <div class="form-text small text-secondary mt-1">Supports .pdf, .txt, and .docx</div>
         </div>
 
+        <div id="errorMsg" class="error-banner" role="alert"></div>
+
         <button type="submit" class="btn btn-primary-clean btn-action w-100">Generate Exam</button>
       </form>
     </div>
@@ -65,7 +67,7 @@
         <span class="visually-hidden">Loading...</span>
       </div>
       <h2 class="h6 fw-semibold mb-1">Processing material...</h2>
-      <p class="text-secondary small mb-0">Preparing your exam setup</p>
+      <p class="text-secondary small mb-0">Reading your file and making questions</p>
     </div>
 
     <div id="resultBox" style="display: none;" class="setup-card text-center">
@@ -89,16 +91,48 @@
         </div>
       </div>
 
+      <div id="startMessage" class="start-banner mb-3" role="status" aria-live="polite"></div>
+
       <button type="button" id="startBtn" class="btn btn-success-clean btn-action w-100 mb-2">Start Exam</button>
       <button type="button" id="changeBtn" class="btn btn-light btn-action w-100 border text-secondary">Change Setup</button>
+    </div>
 
-      <div id="startMessage" class="start-banner" role="status" aria-live="polite"></div>
+    <div id="quizBox" style="display: none;" class="setup-card">
+      <div class="quiz-head">
+        <span id="quizProgress" class="font-mono"></span>
+        <span id="quizScore" class="font-mono"></span>
+      </div>
+      <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+
+      <span id="qTypeTag" class="type-tag"></span>
+      <p id="qText" class="q-text"></p>
+
+      <div id="qOptions" class="q-options"></div>
+
+      <div id="qInput" class="q-input" style="display: none;">
+        <input type="text" id="answerInput" class="form-control" placeholder="Type your answer..." autocomplete="off">
+        <button type="button" id="submitAnswerBtn" class="btn btn-primary-clean btn-action mt-2 w-100">Submit Answer</button>
+      </div>
+
+      <div id="qFeedback" class="q-feedback" role="status" aria-live="polite"></div>
+
+      <button type="button" id="nextBtn" class="btn btn-primary-clean btn-action w-100 mt-3" style="display: none;">Next</button>
+    </div>
+
+    <div id="scoreBox" style="display: none;" class="setup-card text-center">
+      <span class="status-pill mb-2">Exam finished</span>
+      <div id="scoreBig" class="score-big font-mono"></div>
+      <p id="scoreMsg" class="text-secondary mb-4"></p>
+      <button type="button" id="retakeBtn" class="btn btn-success-clean btn-action w-100 mb-2">Retake with New Questions</button>
+      <button type="button" id="newSetupBtn" class="btn btn-light btn-action w-100 border text-secondary">New Setup</button>
     </div>
   </main>
 
   <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
     crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="script.js"></script>
 </body>
 

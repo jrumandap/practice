@@ -326,3 +326,195 @@ body {
   letter-spacing: -0.03em;
   margin: 0.75rem 0 0.25rem;
 }
+/* ==========================================================
+   Responsive layer: phone -> tablet -> laptop -> large desktop
+   ========================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+img, svg, video {
+  max-width: 100%;
+}
+
+/* Fluid base: works from 320px phones up */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  padding-left: max(0.875rem, env(safe-area-inset-left));
+  padding-right: max(0.875rem, env(safe-area-inset-right));
+  overflow-x: hidden;
+}
+
+.setup-shell {
+  max-width: 440px;
+  margin: auto;
+}
+
+.brand-title {
+  font-size: clamp(1.65rem, 1.2rem + 2vw, 2.5rem);
+}
+
+.setup-card {
+  padding: clamp(1.1rem, 0.8rem + 1.5vw, 2rem);
+}
+
+/* Long questions, file names and answers never break the layout */
+.q-text,
+.q-source,
+.opt-btn,
+.q-feedback,
+.summary-row,
+.file-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.summary-file {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: right;
+}
+
+.summary-row > span:first-child {
+  flex-shrink: 0;
+}
+
+/* Touch-friendly sizes; 16px inputs stop iOS from zooming on focus */
+.form-select,
+.form-control {
+  font-size: 1rem;
+  min-height: 46px;
+}
+
+.btn-action {
+  min-height: 48px;
+}
+
+.opt-btn {
+  min-height: 48px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  touch-action: manipulation;
+}
+
+.btn,
+.opt-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quiz-head {
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+/* Hover styles only where a real pointer exists (no sticky hover on touch) */
+@media (hover: none) {
+  .opt-btn:hover:not(:disabled) {
+    border-color: #e2e8f0;
+    background: #fff;
+  }
+  .opt-btn:active:not(:disabled) {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+}
+
+/* Keyboard focus */
+.opt-btn:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+/* Very small phones (<= 360px) */
+@media (max-width: 360px) {
+  .summary-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+  .summary-file {
+    text-align: left;
+    width: 100%;
+  }
+  .score-big {
+    font-size: 2.25rem;
+  }
+}
+
+/* Phones in landscape: short screens, start from the top and scroll */
+@media (max-height: 520px) and (orientation: landscape) {
+  body {
+    align-items: flex-start;
+  }
+  .setup-shell {
+    max-width: 560px;
+  }
+  .brand-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* Tablets (>= 600px) */
+@media (min-width: 600px) {
+  body {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .setup-shell {
+    max-width: 560px;
+  }
+  .q-text {
+    font-size: 1.15rem;
+  }
+  .opt-btn {
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  .score-big {
+    font-size: 3.25rem;
+  }
+}
+
+/* Laptops (>= 992px) */
+@media (min-width: 992px) {
+  .setup-shell {
+    max-width: 640px;
+  }
+  .q-text {
+    font-size: 1.25rem;
+    line-height: 1.55;
+  }
+  /* Short True/False answers get two columns */
+  .q-options:has(.opt-btn:nth-child(2):last-child) {
+    flex-direction: row;
+  }
+  .q-options:has(.opt-btn:nth-child(2):last-child) .opt-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* Large desktops (>= 1400px) */
+@media (min-width: 1400px) {
+  .setup-shell {
+    max-width: 720px;
+  }
+  html {
+    font-size: 17px;
+  }
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

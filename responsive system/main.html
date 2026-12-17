@@ -14,7 +14,10 @@
   <nav class="navbar bg-white border-bottom">
     <div class="container-xl">
       <a class="navbar-brand fw-bold" href="#">Responsive System</a>
-      <a href="index.html" class="btn btn-outline-secondary btn-sm">Logout</a>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="theme-btn static" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+        <a href="index.html" id="logoutBtn" class="btn btn-outline-secondary btn-sm">Logout</a>
+      </div>
     </div>
   </nav>
 
@@ -25,17 +28,44 @@
         <h2 class="panel-title">Check Responsive</h2>
       </div>
       <div class="card-body">
-        <div class="input-group mb-3">
+        <div class="input-group mb-2">
           <input type="text" id="urlInput" class="form-control" placeholder="Paste link or local path here"
             aria-label="Website link or local path">
-          <button class="btn btn-primary" type="button" id="loadBtn" onclick="loadLink()">Load Site</button>
+          <button class="btn btn-primary" type="button" id="loadBtn">Load Site</button>
         </div>
 
-        <div class="device-controls d-flex flex-wrap justify-content-center gap-2">
-          <button type="button" class="btn btn-device" data-device="phone" onclick="changeSize('360px', '800px', this)">📱 Phone</button>
-          <button type="button" class="btn btn-device" data-device="tablet" onclick="changeSize('800px', '1280px', this)">📱 Tablet</button>
-          <button type="button" class="btn btn-device" data-device="laptop" onclick="changeSize('1366px', '768px', this)">💻 Laptop</button>
-          <button type="button" class="btn btn-device btn-rotate" id="rotateBtn" onclick="rotateFrame()">🔄 Rotate</button>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="historyBar">
+          <span class="small text-secondary">Recent:</span>
+          <span id="historyChips" class="d-flex flex-wrap gap-2"></span>
+          <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="clearHistory">Clear</button>
+        </div>
+
+        <div class="device-controls d-flex flex-wrap justify-content-center gap-2 mb-3">
+          <button type="button" class="btn btn-device" data-w="360" data-h="800">📱 Phone</button>
+          <button type="button" class="btn btn-device" data-w="390" data-h="844">📱 iPhone</button>
+          <button type="button" class="btn btn-device" data-w="800" data-h="1280">📱 Tablet</button>
+          <button type="button" class="btn btn-device" data-w="1366" data-h="768">💻 Laptop</button>
+          <button type="button" class="btn btn-device" data-w="1920" data-h="1080">🖥️ Desktop</button>
+          <button type="button" class="btn btn-device btn-rotate" id="rotateBtn">🔄 Rotate</button>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 small">
+          <div class="d-flex align-items-center gap-2">
+            <label for="customW" class="mb-0">Custom</label>
+            <input type="number" id="customW" class="form-control form-control-sm size-input" min="200" max="4000" placeholder="W">
+            <span>×</span>
+            <input type="number" id="customH" class="form-control form-control-sm size-input" min="200" max="4000" placeholder="H">
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <label for="zoomSel" class="mb-0">Zoom</label>
+            <select id="zoomSel" class="form-select form-select-sm zoom-select">
+              <option value="fit" selected>Fit</option>
+              <option value="1">100%</option>
+              <option value="0.75">75%</option>
+              <option value="0.5">50%</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-device btn-sm" id="newTabBtn">↗ Open in new tab</button>
         </div>
       </div>
     </section>
@@ -46,9 +76,13 @@
         <span id="sizeLabel" class="size-label"></span>
       </div>
       <div class="card-body preview-area">
-        <div class="preview-stage d-flex justify-content-center overflow-auto">
-          <iframe id="previewFrame" title="Site preview" src=""></iframe>
+        <div class="preview-stage" id="previewStage">
+          <div class="frame-wrap" id="frameWrap">
+            <div class="frame-loading" id="frameLoading" hidden><div class="spinner-border text-primary" role="status"></div></div>
+            <iframe id="previewFrame" title="Site preview" src=""></iframe>
+          </div>
         </div>
+        <p class="small text-secondary mt-2 mb-0">Tip: some sites (Google, Facebook, etc.) block being shown inside an iframe. Your own sites and local files work best.</p>
       </div>
     </section>
 

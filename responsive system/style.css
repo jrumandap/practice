@@ -204,3 +204,73 @@ body.login-page {
     transition: none !important;
   }
 }
+
+.theme-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.theme-btn:not(.static) { position: fixed; top: 1rem; right: 1rem; z-index: 10; }
+.theme-btn:hover { transform: rotate(20deg) scale(1.05); }
+
+.shake { animation: shake 0.35s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.chip {
+  border: 1px solid #d1d5db;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.chip:hover { background: #eef2ff; border-color: #4f46e5; color: #4f46e5; }
+
+.size-input { width: 78px; }
+.zoom-select { width: 90px; }
+
+.preview-stage { display: flex; justify-content: center; overflow: auto; }
+.frame-wrap { position: relative; flex-shrink: 0; transition: width 0.3s ease, height 0.3s ease; }
+#previewFrame { transform-origin: top left; width: 1366px; height: 768px; transition: none; }
+.frame-loading {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 0.75rem;
+}
+.frame-loading[hidden] { display: none; }
+
+[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] body.login-page { background-color: #0f172a; color: #e5e7eb; }
+[data-bs-theme="dark"] .navbar { background-color: #1e293b !important; border-color: #334155 !important; }
+[data-bs-theme="dark"] .dashboard-page .navbar-brand { color: #f1f5f9; }
+[data-bs-theme="dark"] .login-card,
+[data-bs-theme="dark"] .panel,
+[data-bs-theme="dark"] .panel .card-header { background: #1e293b; border-color: #334155; }
+[data-bs-theme="dark"] .login-subtitle,
+[data-bs-theme="dark"] .size-label { color: #94a3b8; }
+[data-bs-theme="dark"] .size-label { background: #0f172a; }
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select { background-color: #0f172a; border-color: #334155; color: #e5e7eb; }
+[data-bs-theme="dark"] .form-floating > label { color: #94a3b8; }
+[data-bs-theme="dark"] .btn-device,
+[data-bs-theme="dark"] .theme-btn { background: #0f172a; border-color: #334155; color: #e5e7eb; }
+[data-bs-theme="dark"] .btn-device:hover { background: #312e81; color: #fff; }
+[data-bs-theme="dark"] .btn-device.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+[data-bs-theme="dark"] .chip { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+[data-bs-theme="dark"] .preview-area { background: #0b1220; }
+[data-bs-theme="dark"] #previewFrame { border-color: #334155; }
+[data-bs-theme="dark"] .frame-loading { background: rgba(15, 23, 42, 0.6); }
+[data-bs-theme="dark"] #errorMsg { background: #3b1219; border-color: #7f1d1d; color: #fca5a5; }
+[data-bs-theme="dark"] .dashboard-page .navbar .btn-outline-secondary { color: #cbd5e1; border-color: #475569; }

@@ -105,6 +105,7 @@ if (previewFrame) {
     loading.hidden = false;
     previewFrame.src = currentUrl;
     saveHistory(currentUrl);
+    if (typeof compareOn !== 'undefined' && compareOn) buildCompare();
   }
 
   function applySize() {
@@ -160,8 +161,99 @@ if (previewFrame) {
     renderHistory();
   });
 
+  const compareBtn = document.getElementById('compareBtn');
+  const compareSec = document.getElementById('compareSection');
+  const compareStage = document.getElementById('compareStage');
+  const previewSec = document.getElementById('previewSection');
+  const toast = document.getElementById('toast');
+  const devices = [
+    { n: 'Phone', w: 360, h: 800 },
+    { n: 'Tablet', w: 800, h: 1280 },
+    { n: 'Laptop', w: 1366, h: 768 }
+  ];
+  let compareOn = false;
+  let toastTimer;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+  }
+
+  function fitCompare() {
+    const items = compareStage.querySelectorAll('.compare-item');
+    if (!items.length) return;
+    const total = devices.reduce(function (a, d) { return a + d.w; }, 0);
+    const gaps = 24 * (devices.length - 1);
+    const z = Math.min(1, (compareStage.clientWidth - gaps - 8) / total);
+    items.forEach(function (item, i) {
+      const d = devices[i];
+      item.querySelector('.compare-wrap').style.width = Math.round(d.w * z) + 'px';
+      item.querySelector('.compare-wrap').style.height = Math.round(d.h * z) + 'px';
+      item.querySelector('iframe').style.transform = 'scale(' + z + ')';
+    });
+  }
+
+  function buildCompare() {
+    compareStage.innerHTML = '';
+    devices.forEach(function (d) {
+      const item = document.createElement('div');
+      item.className = 'compare-item';
+      const cap = document.createElement('div');
+      cap.className = 'compare-cap';
+      cap.textContent = d.n + ' · ' + d.w + ' × ' + d.h;
+      const box = document.createElement('div');
+      box.className = 'compare-wrap';
+      const f = document.createElement('iframe');
+      f.title = d.n + ' preview';
+      f.style.width = d.w + 'px';
+      f.style.height = d.h + 'px';
+      if (currentUrl) f.src = currentUrl;
+      box.appendChild(f);
+      item.appendChild(cap);
+      item.appendChild(box);
+      compareStage.appendChild(item);
+    });
+    fitCompare();
+  }
+
+  function toggleCompare() {
+    compareOn = !compareOn;
+    compareBtn.classList.toggle('active', compareOn);
+    compareSec.hidden = !compareOn;
+    previewSec.hidden = compareOn;
+    if (compareOn) buildCompare(); else { compareStage.innerHTML = ''; applySize(); }
+  }
+
+  compareBtn.addEventListener('click', toggleCompare);
+  window.addEventListener('resize', fitCompare);
+
+  document.getElementById('copyLinkBtn').addEventListener('click', function () {
+    if (!currentUrl) { showToast('Load a site first'); return; }
+    const link = location.href.split('?')[0].split('#')[0] + '?url=' + encodeURIComponent(currentUrl);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function () { showToast('Link copied'); }, function () { window.prompt('Copy this link:', link); });
+    } else {
+      window.prompt('Copy this link:', link);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const presets = document.querySelectorAll('.btn-device[data-w]');
+    if (k >= '1' && k <= '5' && presets[+k - 1]) presets[+k - 1].click();
+    else if (k === 'r') document.getElementById('rotateBtn').click();
+    else if (k === 'c') toggleCompare();
+    else if (k === 'd') document.getElementById('themeBtn').click();
+    else if (k === '/') { e.preventDefault(); urlInput.focus(); }
+  });
+
+  const shared = new URLSearchParams(location.search).get('url');
   renderHistory();
   applySize();
-  const last = getHistory()[0];
+  const last = shared || getHistory()[0];
   if (last) { urlInput.value = last; loadLink(); }
 }

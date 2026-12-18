@@ -65,12 +65,15 @@
               <option value="0.5">50%</option>
             </select>
           </div>
-          <button type="button" class="btn btn-device btn-sm" id="newTabBtn">↗ Open in new tab</button>
+          <button type="button" class="btn btn-device btn-sm" id="compareBtn">🧩 Compare</button>
+          <button type="button" class="btn btn-device btn-sm" id="copyLinkBtn">🔗 Copy link</button>
+          <button type="button" class="btn btn-device btn-sm" id="newTabBtn">↗ New tab</button>
         </div>
+        <p class="small text-secondary text-center mt-3 mb-0">Shortcuts: <kbd>1</kbd>–<kbd>5</kbd> devices · <kbd>R</kbd> rotate · <kbd>C</kbd> compare · <kbd>D</kbd> dark mode · <kbd>/</kbd> focus link</p>
       </div>
     </section>
 
-    <section class="card panel">
+    <section class="card panel" id="previewSection">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="panel-title">Preview</h2>
         <span id="sizeLabel" class="size-label"></span>
@@ -86,7 +89,18 @@
       </div>
     </section>
 
+    <section class="card panel" id="compareSection" hidden>
+      <div class="card-header">
+        <h2 class="panel-title">Compare Devices</h2>
+      </div>
+      <div class="card-body preview-area">
+        <div class="compare-stage" id="compareStage"></div>
+      </div>
+    </section>
+
   </div>
+
+  <div class="toast-msg" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="script.js"></script>

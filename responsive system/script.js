@@ -251,6 +251,107 @@ if (previewFrame) {
     else if (k === '/') { e.preventDefault(); urlInput.focus(); }
   });
 
+  const BM_KEY = 'rs_bookmarks';
+  const stageEl = document.getElementById('previewStage');
+  let autoTimer = null;
+
+  function getBookmarks() {
+    try { return JSON.parse(lsGet(BM_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function renderBookmarks() {
+    const box = document.getElementById('bookmarkChips');
+    const list = getBookmarks();
+    box.innerHTML = '';
+    document.getElementById('exportBookmarks').style.display = list.length ? '' : 'none';
+    list.forEach(function (b, i) {
+      const g = document.createElement('span');
+      g.className = 'chip-group';
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'chip chip-main';
+      open.textContent = '⭐ ' + b.name;
+      open.title = b.url;
+      open.addEventListener('click', function () { urlInput.value = b.url; loadLink(); });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'chip chip-x';
+      del.textContent = '×';
+      del.setAttribute('aria-label', 'Remove ' + b.name);
+      del.addEventListener('click', function () {
+        const l = getBookmarks();
+        l.splice(i, 1);
+        lsSet(BM_KEY, JSON.stringify(l));
+        renderBookmarks();
+        showToast('Bookmark removed');
+      });
+      g.appendChild(open);
+      g.appendChild(del);
+      box.appendChild(g);
+    });
+  }
+
+  document.getElementById('saveBookmark').addEventListener('click', function () {
+    if (!currentUrl) { showToast('Load a site first'); return; }
+    let host = currentUrl;
+    try { host = new URL(currentUrl).hostname || currentUrl; } catch (e) {}
+    const name = window.prompt('Name for this site:', host);
+    if (!name || !name.trim()) return;
+    const list = getBookmarks().filter(function (b) { return b.url !== currentUrl; });
+    list.push({ name: name.trim().slice(0, 24), url: currentUrl });
+    lsSet(BM_KEY, JSON.stringify(list));
+    renderBookmarks();
+    showToast('Site saved');
+  });
+
+  document.getElementById('exportBookmarks').addEventListener('click', function () {
+    const rows = [['Name', 'URL']].concat(getBookmarks().map(function (b) { return [b.name, b.url]; }));
+    const csv = rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'bookmarks.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('Exported bookmarks.csv');
+  });
+
+  function reloadPreview() {
+    if (!currentUrl) return;
+    if (compareOn) { buildCompare(); return; }
+    loading.hidden = false;
+    previewFrame.src = currentUrl;
+  }
+
+  document.getElementById('reloadBtn').addEventListener('click', function () {
+    if (!currentUrl) { showToast('Load a site first'); return; }
+    reloadPreview();
+    showToast('Reloaded');
+  });
+
+  document.getElementById('autoSel').addEventListener('change', function () {
+    clearInterval(autoTimer);
+    const sec = parseInt(this.value, 10);
+    if (sec > 0) {
+      autoTimer = setInterval(reloadPreview, sec * 1000);
+      showToast('Auto-refresh every ' + sec + 's');
+    } else {
+      showToast('Auto-refresh off');
+    }
+  });
+
+  document.getElementById('bezelChk').addEventListener('change', function () {
+    stageEl.classList.toggle('bezel-on', this.checked);
+    lsSet('rs_bezel', this.checked ? '1' : '0');
+  });
+  if (lsGet('rs_bezel') === '1') {
+    document.getElementById('bezelChk').checked = true;
+    stageEl.classList.add('bezel-on');
+  }
+
+  renderBookmarks();
   const shared = new URLSearchParams(location.search).get('url');
   renderHistory();
   applySize();

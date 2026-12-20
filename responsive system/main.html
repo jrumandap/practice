@@ -86,6 +86,7 @@
             <label class="form-check-label" for="bezelChk">Device frame</label>
           </div>
           <button type="button" class="btn btn-device btn-sm" id="compareBtn">🧩 Compare</button>
+          <button type="button" class="btn btn-device btn-sm" id="fullBtn">⛶ Fullscreen</button>
           <button type="button" class="btn btn-device btn-sm" id="copyLinkBtn">🔗 Copy link</button>
           <button type="button" class="btn btn-device btn-sm" id="newTabBtn">↗ New tab</button>
         </div>
@@ -115,6 +116,27 @@
       </div>
       <div class="card-body preview-area">
         <div class="compare-stage" id="compareStage"></div>
+      </div>
+    </section>
+
+    <section class="card panel mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="panel-title">Check Report</h2>
+        <div class="d-flex gap-3">
+          <button type="button" class="btn btn-link btn-sm p-0" id="exportReport">Export CSV</button>
+          <button type="button" class="btn btn-link btn-sm p-0" id="clearReport">Clear</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Time</th><th>Site</th><th>Size</th><th>Breakpoint</th></tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+          </table>
+        </div>
+        <p class="small text-secondary mb-0 mt-2" id="reportEmpty">No checks yet. Load a site to start the report.</p>
       </div>
     </section>
 

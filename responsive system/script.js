@@ -26,21 +26,65 @@ if (loginForm) {
   if (ssGet(AUTH_KEY) === '1') window.location.replace('main.html');
 
   const passInput = document.getElementById('password');
+  const savedUser = lsGet('rs_user');
+  if (savedUser) {
+    document.getElementById('username').value = savedUser;
+    document.getElementById('rememberMe').checked = true;
+  }
+
+  const MAX_TRIES = 5, LOCK_SEC = 30;
+  const submitBtn = loginForm.querySelector('button[type="submit"]');
+
+  function lockRemaining() {
+    const t = parseInt(ssGet('rs_lock') || '0', 10);
+    return Math.max(0, Math.ceil((t - Date.now()) / 1000));
+  }
+
+  function tickLock() {
+    const r = lockRemaining();
+    if (r > 0) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Try again in ' + r + 's';
+      setTimeout(tickLock, 1000);
+    } else {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign in';
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+  }
+
+  function registerFail(err) {
+    const tries = parseInt(ssGet('rs_tries') || '0', 10) + 1;
+    if (tries >= MAX_TRIES) {
+      ssSet('rs_tries', '0');
+      ssSet('rs_lock', String(Date.now() + LOCK_SEC * 1000));
+      err.textContent = 'Too many attempts. Please wait.';
+      tickLock();
+    } else {
+      ssSet('rs_tries', String(tries));
+      err.textContent = 'Incorrect username or password! (' + (MAX_TRIES - tries) + ' tries left)';
+    }
+  }
+
+  tickLock();
   document.getElementById('showPass').addEventListener('change', function () {
     passInput.type = this.checked ? 'text' : 'password';
   });
 
   loginForm.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (lockRemaining() > 0) return;
     const user = document.getElementById('username').value;
     const pass = passInput.value;
 
     if (btoa(user) === 'YWRtaW4=' && btoa(pass) === 'MTIzNDU=') {
+      lsSet('rs_user', document.getElementById('rememberMe').checked ? user : '');
       ssSet(AUTH_KEY, '1');
       window.location.href = 'main.html';
     } else {
       const err = document.getElementById('errorMsg');
       err.style.display = 'block';
+      registerFail(err);
       loginForm.classList.remove('shake');
       void loginForm.offsetWidth;
       loginForm.classList.add('shake');
@@ -105,7 +149,12 @@ if (previewFrame) {
     loading.hidden = false;
     previewFrame.src = currentUrl;
     saveHistory(currentUrl);
+    logCheck();
     if (typeof compareOn !== 'undefined' && compareOn) buildCompare();
+  }
+
+  function breakpoint(w) {
+    return w < 576 ? 'xs' : w < 768 ? 'sm' : w < 992 ? 'md' : w < 1200 ? 'lg' : w < 1400 ? 'xl' : 'xxl';
   }
 
   function applySize() {
@@ -118,9 +167,10 @@ if (previewFrame) {
     previewFrame.style.transform = 'scale(' + z + ')';
     wrap.style.width = Math.round(size.w * z) + 'px';
     wrap.style.height = Math.round(size.h * z) + 'px';
-    label.textContent = size.w + ' × ' + size.h + ' px · ' + Math.round(z * 100) + '%';
+    label.textContent = size.w + ' × ' + size.h + ' px · ' + Math.round(z * 100) + '% · ' + breakpoint(size.w);
     customW.value = size.w;
     customH.value = size.h;
+    lsSet('rs_size', JSON.stringify({ w: size.w, h: size.h, z: zoomSel.value }));
   }
 
   function setActive(btn) {
@@ -351,6 +401,78 @@ if (previewFrame) {
     stageEl.classList.add('bezel-on');
   }
 
+  const LOG_KEY = 'rs_report';
+
+  function getLog() {
+    try { return JSON.parse(lsGet(LOG_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function logCheck() {
+    const list = getLog();
+    list.unshift({ t: Date.now(), url: currentUrl, w: size.w, h: size.h });
+    lsSet(LOG_KEY, JSON.stringify(list.slice(0, 50)));
+    renderReport();
+  }
+
+  function renderReport() {
+    const body = document.getElementById('reportBody');
+    const list = getLog();
+    body.innerHTML = '';
+    document.getElementById('reportEmpty').style.display = list.length ? 'none' : '';
+    list.slice(0, 10).forEach(function (r) {
+      const tr = document.createElement('tr');
+      const d = new Date(r.t);
+      [d.toLocaleDateString() + ' ' + d.toLocaleTimeString(), r.url, r.w + ' × ' + r.h, breakpoint(r.w)].forEach(function (v, i) {
+        const td = document.createElement('td');
+        td.textContent = v;
+        if (i === 1) td.className = 'report-url';
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  document.getElementById('exportReport').addEventListener('click', function () {
+    const rows = [['Time', 'URL', 'Width', 'Height', 'Breakpoint']].concat(getLog().map(function (r) {
+      return [new Date(r.t).toLocaleString(), r.url, r.w, r.h, breakpoint(r.w)];
+    }));
+    const csv = rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'check-report.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('Exported check-report.csv');
+  });
+
+  document.getElementById('clearReport').addEventListener('click', function () {
+    lsSet(LOG_KEY, '[]');
+    renderReport();
+    showToast('Report cleared');
+  });
+
+  document.getElementById('fullBtn').addEventListener('click', function () {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (stage.requestFullscreen) stage.requestFullscreen();
+    else showToast('Fullscreen not supported');
+  });
+  document.addEventListener('fullscreenchange', applySize);
+
+  try {
+    const saved = JSON.parse(lsGet('rs_size'));
+    if (saved && saved.w >= 200 && saved.h >= 200) {
+      size = { w: saved.w, h: saved.h };
+      if (saved.z) zoomSel.value = saved.z;
+      document.querySelectorAll('.btn-device[data-w]').forEach(function (b) {
+        if (+b.dataset.w === size.w && +b.dataset.h === size.h) b.classList.add('active');
+      });
+    }
+  } catch (e) {}
+
+  renderReport();
   renderBookmarks();
   const shared = new URLSearchParams(location.search).get('url');
   renderHistory();

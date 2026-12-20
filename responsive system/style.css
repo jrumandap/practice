@@ -333,3 +333,14 @@ kbd {
 
 [data-bs-theme="dark"] .preview-stage.bezel-on #previewFrame { outline-color: #475569; }
 [data-bs-theme="dark"] .chip-group .chip-x:hover { background: #3b1219; border-color: #7f1d1d; color: #fca5a5; }
+
+.report-url { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.preview-stage:fullscreen {
+  background: #f3f4f6;
+  padding: 1rem;
+  align-items: flex-start;
+}
+
+[data-bs-theme="dark"] .preview-stage:fullscreen { background: #0b1220; }
+[data-bs-theme="dark"] .table { --bs-table-color: #e5e7eb; --bs-table-border-color: #334155; }

@@ -37,17 +37,6 @@
 
         <div class="d-flex flex-wrap gap-2">
           <div class="dropdown">
-            <button type="button" class="btn btn-device dropdown-toggle" id="devicesBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">💻 Laptop</button>
-            <div class="dropdown-menu p-2 menu-wide">
-              <p class="menu-hint">Pick one or more devices</p>
-              <label class="dropdown-item device-opt"><input type="checkbox" class="form-check-input" data-dev="phone"><span>📱 Phone</span><small>360 × 800</small></label>
-              <label class="dropdown-item device-opt"><input type="checkbox" class="form-check-input" data-dev="tablet"><span>📱 Tablet</span><small>800 × 1280</small></label>
-              <label class="dropdown-item device-opt"><input type="checkbox" class="form-check-input" data-dev="laptop"><span>💻 Laptop</span><small>1366 × 768</small></label>
-              <label class="dropdown-item device-opt"><input type="checkbox" class="form-check-input" data-dev="desktop"><span>🖥️ Desktop</span><small>1920 × 1080</small></label>
-            </div>
-          </div>
-
-          <div class="dropdown">
             <button type="button" class="btn btn-device dropdown-toggle" id="moreBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">⋯ More</button>
             <div class="dropdown-menu p-2 menu-wide" id="moreMenu">
               <button type="button" class="dropdown-item menu-action" id="reloadBtn">⟳ Reload</button>
@@ -57,6 +46,18 @@
               <button type="button" class="dropdown-item menu-action" id="copyLinkBtn">🔗 Copy link</button>
               <button type="button" class="dropdown-item menu-action" id="saveBookmark">⭐ Save site</button>
               <div class="dropdown-divider"></div>
+              <div class="menu-row">
+                <label for="fitChk">Fit to screen</label>
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="fitChk">
+                </div>
+              </div>
+              <div class="menu-row">
+                <label for="sideChk">Side by side</label>
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sideChk">
+                </div>
+              </div>
               <div class="menu-row">
                 <label for="autoSel">Auto-refresh</label>
                 <select id="autoSel" class="form-select form-select-sm zoom-select">
@@ -114,6 +115,34 @@
       </div>
     </section>
 
+  </div>
+
+  <button type="button" class="fab" id="fab" aria-label="Devices" aria-expanded="false" title="Devices (drag to move)">
+    <span id="fabIcon">💻</span>
+    <span class="fab-badge" id="fabBadge" hidden></span>
+  </button>
+
+  <div class="device-panel" id="devicePanel" hidden role="dialog" aria-label="Devices">
+    <div class="panel-head">
+      <strong>Devices</strong>
+      <button type="button" class="btn-close" id="panelClose" aria-label="Close"></button>
+    </div>
+    <label class="device-opt"><input type="checkbox" class="form-check-input" data-dev="phone"><span>📱 Phone</span><small>360 × 800</small></label>
+    <label class="device-opt"><input type="checkbox" class="form-check-input" data-dev="tablet"><span>📱 Tablet</span><small>800 × 1280</small></label>
+    <label class="device-opt"><input type="checkbox" class="form-check-input" data-dev="laptop"><span>💻 Laptop</span><small>1366 × 768</small></label>
+    <label class="device-opt"><input type="checkbox" class="form-check-input" data-dev="desktop"><span>🖥️ Desktop</span><small>1920 × 1080</small></label>
+    <label class="device-opt custom-opt">
+      <input type="checkbox" class="form-check-input" data-dev="custom"><span>✏️ Custom</span>
+      <span class="custom-size">
+        <input type="number" id="customW" class="form-control form-control-sm" min="200" max="4000" aria-label="Custom width">
+        <span>×</span>
+        <input type="number" id="customH" class="form-control form-control-sm" min="200" max="4000" aria-label="Custom height">
+      </span>
+    </label>
+    <div class="panel-foot">
+      <button type="button" class="btn btn-sm btn-device" id="selAll">Show all</button>
+      <span>Drag the circle anywhere</span>
+    </div>
   </div>
 
   <div class="toast-msg" id="toast" role="status"></div>

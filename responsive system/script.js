@@ -101,7 +101,8 @@ if (deviceRow) {
     { id: 'phone', name: 'Phone', icon: '📱', w: 360, h: 800 },
     { id: 'tablet', name: 'Tablet', icon: '📱', w: 800, h: 1280 },
     { id: 'laptop', name: 'Laptop', icon: '💻', w: 1366, h: 768 },
-    { id: 'desktop', name: 'Desktop', icon: '🖥️', w: 1920, h: 1080 }
+    { id: 'desktop', name: 'Desktop', icon: '🖥️', w: 1920, h: 1080 },
+    { id: 'custom', name: 'Custom', icon: '✏️', w: 1024, h: 768 }
   ];
   const BM_KEY = 'rs_bookmarks', LOG_KEY = 'rs_report';
 
@@ -109,13 +110,18 @@ if (deviceRow) {
   const stage = document.getElementById('previewStage');
   const loading = document.getElementById('frameLoading');
   const label = document.getElementById('sizeLabel');
-  const devicesBtn = document.getElementById('devicesBtn');
+  const fab = document.getElementById('fab');
+  const fabIcon = document.getElementById('fabIcon');
+  const fabBadge = document.getElementById('fabBadge');
+  const panel = document.getElementById('devicePanel');
   const moreBtn = document.getElementById('moreBtn');
   const toast = document.getElementById('toast');
   const checks = document.querySelectorAll('[data-dev]');
 
   let selected = ['laptop'];
   let rotated = false;
+  let fitOn = false;
+  let sideOn = false;
   let currentUrl = '';
   let items = [];
   let pending = 0;
@@ -130,6 +136,11 @@ if (deviceRow) {
     }
   } catch (e) {}
 
+  try {
+    const vw = JSON.parse(lsGet('rs_view'));
+    if (vw) { fitOn = !!vw.fit; sideOn = !!vw.side; }
+  } catch (e) {}
+
   function saveState() { lsSet('rs_devices', JSON.stringify({ sel: selected, rot: rotated })); }
 
   function showToast(msg) {
@@ -142,7 +153,9 @@ if (deviceRow) {
   function syncChecks() {
     checks.forEach(function (c) { c.checked = selected.indexOf(c.dataset.dev) !== -1; });
     const list = DEVICES.filter(function (d) { return selected.indexOf(d.id) !== -1; });
-    devicesBtn.textContent = list.length === 1 ? list[0].icon + ' ' + list[0].name : '📱 ' + list.length + ' devices';
+    fabIcon.textContent = list.length === 1 ? list[0].icon : '📱';
+    fabBadge.hidden = list.length < 2;
+    fabBadge.textContent = list.length;
   }
 
   function layout() {
@@ -151,9 +164,15 @@ if (deviceRow) {
     const dm = items.map(function (it) {
       return rotated ? { w: it.d.h, h: it.d.w } : { w: it.d.w, h: it.d.h };
     });
+    const maxW = Math.max.apply(null, dm.map(function (x) { return x.w; }));
     const total = dm.reduce(function (a, x) { return a + x.w; }, 0);
     const pad = stage.classList.contains('bezel-on') ? 48 : 12;
-    const z = Math.min(1, Math.max(0.1, (stage.clientWidth - 24 * (n - 1) - pad) / total));
+    let z = 1;
+    if (fitOn) {
+      z = sideOn ? (stage.clientWidth - pad - 24 * (n - 1)) / total : (stage.clientWidth - pad) / maxW;
+      z = Math.min(1, Math.max(0.1, z));
+    }
+    deviceRow.classList.toggle('side', sideOn);
     items.forEach(function (it, i) {
       it.f.style.width = dm[i].w + 'px';
       it.f.style.height = dm[i].h + 'px';
@@ -401,6 +420,19 @@ if (deviceRow) {
     stage.classList.add('bezel-on');
   }
 
+  const fitChk = document.getElementById('fitChk');
+  const sideChk = document.getElementById('sideChk');
+  fitChk.checked = fitOn;
+  sideChk.checked = sideOn;
+  [fitChk, sideChk].forEach(function (c) {
+    c.addEventListener('change', function () {
+      fitOn = fitChk.checked;
+      sideOn = sideChk.checked;
+      lsSet('rs_view', JSON.stringify({ fit: fitOn, side: sideOn }));
+      layout();
+    });
+  });
+
   document.getElementById('exportReport').addEventListener('click', function () {
     download('check-report.csv', [['Time', 'URL', 'Devices']].concat(getLog().map(function (r) {
       return [new Date(r.t).toLocaleString(), r.url, r.devices];
@@ -430,6 +462,112 @@ if (deviceRow) {
     else if (k === 'd') document.getElementById('themeBtn').click();
     else if (k === '/') { e.preventDefault(); urlInput.focus(); }
   });
+
+  const customDev = DEVICES[DEVICES.length - 1];
+  try {
+    const c = JSON.parse(lsGet('rs_custom'));
+    if (c && c.w >= 200 && c.h >= 200) { customDev.w = c.w; customDev.h = c.h; }
+  } catch (e) {}
+  const customW = document.getElementById('customW');
+  const customH = document.getElementById('customH');
+  const customChk = document.querySelector('[data-dev="custom"]');
+  customW.value = customDev.w;
+  customH.value = customDev.h;
+
+  function onCustom() {
+    const w = parseInt(customW.value, 10), h = parseInt(customH.value, 10);
+    if (w >= 200 && w <= 4000 && h >= 200 && h <= 4000) {
+      customDev.w = w;
+      customDev.h = h;
+      lsSet('rs_custom', JSON.stringify({ w: w, h: h }));
+      layout();
+    }
+  }
+  [customW, customH].forEach(function (inp) {
+    inp.addEventListener('input', onCustom);
+    inp.addEventListener('focus', function () {
+      if (!customChk.checked) { customChk.checked = true; customChk.dispatchEvent(new Event('change')); }
+    });
+  });
+
+  document.getElementById('selAll').addEventListener('click', function () {
+    selected = DEVICES.map(function (d) { return d.id; });
+    saveState();
+    syncChecks();
+    build();
+  });
+
+  const FS = 56, FAB_KEY = 'rs_fab';
+  let pos = null;
+  let drag = null;
+  try { pos = JSON.parse(lsGet(FAB_KEY)); } catch (e) {}
+  if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') {
+    pos = { x: window.innerWidth - FS - 24, y: window.innerHeight - FS - 24 };
+  }
+
+  function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
+
+  function positionPanel() {
+    if (panel.hidden) return;
+    const pw = panel.offsetWidth, ph = panel.offsetHeight;
+    const x = pos.x + FS / 2 > window.innerWidth / 2 ? pos.x - pw - 12 : pos.x + FS + 12;
+    const y = pos.y + FS / 2 > window.innerHeight / 2 ? pos.y + FS - ph : pos.y;
+    panel.style.left = clamp(x, 8, window.innerWidth - pw - 8) + 'px';
+    panel.style.top = clamp(y, 8, window.innerHeight - ph - 8) + 'px';
+  }
+
+  function placeFab() {
+    pos = { x: clamp(pos.x, 8, window.innerWidth - FS - 8), y: clamp(pos.y, 8, window.innerHeight - FS - 8) };
+    fab.style.left = pos.x + 'px';
+    fab.style.top = pos.y + 'px';
+    positionPanel();
+  }
+
+  function setPanel(open) {
+    panel.hidden = !open;
+    fab.setAttribute('aria-expanded', String(open));
+    fab.classList.toggle('open', open);
+    if (open) positionPanel();
+  }
+
+  fab.addEventListener('pointerdown', function (e) {
+    drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false };
+    fab.setPointerCapture(e.pointerId);
+  });
+
+  fab.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    fab.classList.add('dragging');
+    pos = { x: drag.ox + dx, y: drag.oy + dy };
+    placeFab();
+  });
+
+  fab.addEventListener('pointerup', function () {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    fab.classList.remove('dragging');
+    if (moved) lsSet(FAB_KEY, JSON.stringify(pos)); else setPanel(panel.hidden);
+  });
+
+  fab.addEventListener('pointercancel', function () { drag = null; fab.classList.remove('dragging'); });
+
+  fab.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPanel(panel.hidden); }
+  });
+
+  document.getElementById('panelClose').addEventListener('click', function () { setPanel(false); });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !fab.contains(e.target)) setPanel(false);
+  });
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setPanel(false); });
+  window.addEventListener('resize', placeFab);
+  placeFab();
 
   syncChecks();
   build();

@@ -114,7 +114,6 @@ if (deviceRow) {
   const fabIcon = document.getElementById('fabIcon');
   const fabBadge = document.getElementById('fabBadge');
   const panel = document.getElementById('devicePanel');
-  const moreBtn = document.getElementById('moreBtn');
   const toast = document.getElementById('toast');
   const checks = document.querySelectorAll('[data-dev]');
 
@@ -249,14 +248,6 @@ if (deviceRow) {
     try { return JSON.parse(lsGet(BM_KEY)) || []; } catch (e) { return []; }
   }
 
-  function isSaved() {
-    return getBookmarks().some(function (b) { return b.url === currentUrl; });
-  }
-
-  function updateSaveLabel() {
-    document.getElementById('saveBookmark').textContent = isSaved() ? '⭐ Remove from saved' : '⭐ Save site';
-  }
-
   function renderList() {
     const dl = document.getElementById('urlList');
     dl.innerHTML = '';
@@ -334,7 +325,6 @@ if (deviceRow) {
     currentUrl = normalize(v);
     saveHistory(currentUrl);
     logCheck();
-    updateSaveLabel();
     applySrc();
   }
 
@@ -342,10 +332,6 @@ if (deviceRow) {
   document.getElementById('loadBtn').addEventListener('click', loadLink);
   urlInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') loadLink(); });
   urlInput.addEventListener('change', function () { if (urlInput.value.trim()) loadLink(); });
-
-  document.querySelectorAll('#moreMenu .menu-action').forEach(function (b) {
-    b.addEventListener('click', function () { bootstrap.Dropdown.getOrCreateInstance(moreBtn).hide(); });
-  });
 
   document.getElementById('reloadBtn').addEventListener('click', function () {
     if (!currentUrl) { showToast('Load a site first'); return; }
@@ -358,67 +344,6 @@ if (deviceRow) {
     saveState();
     layout();
   });
-
-  document.getElementById('fullBtn').addEventListener('click', function () {
-    if (document.fullscreenElement) { document.exitFullscreen(); return; }
-    if (stage.requestFullscreen) stage.requestFullscreen();
-    else showToast('Fullscreen not supported');
-  });
-
-  document.getElementById('newTabBtn').addEventListener('click', function () {
-    if (currentUrl) window.open(currentUrl, '_blank', 'noopener'); else showToast('Load a site first');
-  });
-
-  document.getElementById('copyLinkBtn').addEventListener('click', function () {
-    if (!currentUrl) { showToast('Load a site first'); return; }
-    const link = location.href.split('?')[0].split('#')[0] + '?url=' + encodeURIComponent(currentUrl);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).then(function () { showToast('Link copied'); }, function () { window.prompt('Copy this link:', link); });
-    } else {
-      window.prompt('Copy this link:', link);
-    }
-  });
-
-  document.getElementById('saveBookmark').addEventListener('click', function () {
-    if (!currentUrl) { showToast('Load a site first'); return; }
-    if (isSaved()) {
-      lsSet(BM_KEY, JSON.stringify(getBookmarks().filter(function (b) { return b.url !== currentUrl; })));
-      showToast('Removed from saved');
-    } else {
-      let host = currentUrl;
-      try { host = new URL(currentUrl).hostname || currentUrl; } catch (e) {}
-      const name = window.prompt('Name for this site:', host);
-      if (!name || !name.trim()) return;
-      const list = getBookmarks();
-      list.push({ name: name.trim().slice(0, 24), url: currentUrl });
-      lsSet(BM_KEY, JSON.stringify(list));
-      showToast('Site saved');
-    }
-    updateSaveLabel();
-    renderList();
-  });
-
-  document.getElementById('autoSel').addEventListener('change', function () {
-    clearInterval(autoTimer);
-    const sec = parseInt(this.value, 10);
-    if (sec > 0) {
-      autoTimer = setInterval(applySrc, sec * 1000);
-      showToast('Auto-refresh every ' + sec + 's');
-    } else {
-      showToast('Auto-refresh off');
-    }
-  });
-
-  const bezelChk = document.getElementById('bezelChk');
-  bezelChk.addEventListener('change', function () {
-    stage.classList.toggle('bezel-on', this.checked);
-    lsSet('rs_bezel', this.checked ? '1' : '0');
-    layout();
-  });
-  if (lsGet('rs_bezel') === '1') {
-    bezelChk.checked = true;
-    stage.classList.add('bezel-on');
-  }
 
   const fitChk = document.getElementById('fitChk');
   const sideChk = document.getElementById('sideChk');

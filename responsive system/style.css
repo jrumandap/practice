@@ -508,8 +508,6 @@ html, body { max-width: 100%; }
 .dashboard-page { overflow-x: hidden; }
 .preview-stage { min-height: 320px; }
 
-.empty-state { text-align: center; padding: 4rem 1rem; color: #6b7280; }
-.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
 
 .compare-cap {
   display: table;
@@ -522,8 +520,7 @@ html, body { max-width: 100%; }
   font-weight: 500;
 }
 [data-bs-theme="dark"] .compare-cap { background: #1e293b; color: #cbd5e1; }
-[data-bs-theme="dark"] .empty-state { color: #94a3b8; }
-
+[data-bs-theme="dark"] 
 .panel .card-header.d-flex { flex-wrap: wrap; gap: 0.5rem; }
 
 @media (max-width: 575.98px) {
@@ -533,8 +530,7 @@ html, body { max-width: 100%; }
   .input-group .btn-primary { padding: 0.7rem 1rem; }
   .size-label { font-size: 0.72rem; }
   .preview-stage { min-height: 240px; }
-  .empty-state { padding: 2.5rem 0.5rem; }
-  .device-panel {
+    .device-panel {
     left: 8px !important;
     right: 8px !important;
     top: auto !important;
@@ -614,24 +610,8 @@ body.login-page {
 .compare-cap[hidden] { display: none; }
 
 .compare-wrap { background: #ffffff; border-radius: 0.75rem; }
-.compare-wrap::after {
-  content: "Enter a link and press Load Site";
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  text-align: center;
-  color: #9ca3af;
-  font-size: 0.9rem;
-  border: 2px dashed #d1d5db;
-  border-radius: 0.75rem;
-}
 .compare-wrap iframe { position: relative; z-index: 1; }
-.compare-wrap iframe:not([src]) { visibility: hidden; }
 [data-bs-theme="dark"] .compare-wrap { background: #1e293b; }
-[data-bs-theme="dark"] .compare-wrap::after { color: #64748b; border-color: #334155; }
 
 .device-panel { max-height: calc(100vh - 16px); overflow-y: auto; }
 .fab { bottom: auto; }
@@ -684,4 +664,22 @@ body.login-page {
 
 @media (max-height: 480px) and (orientation: landscape) {
   .preview-stage { min-height: 260px; }
+}
+
+.panel-sub { margin: 0.15rem 0 0; font-size: 0.85rem; color: #6b7280; }
+[data-bs-theme="dark"] .panel-sub { color: #94a3b8; }
+
+
+.fab:not(.open) { animation: fabPulse 1.8s ease-out 3; }
+@keyframes fabPulse {
+  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55), 0 10px 24px -6px rgba(79, 70, 229, 0.55); }
+  100% { box-shadow: 0 0 0 18px rgba(79, 70, 229, 0), 0 10px 24px -6px rgba(79, 70, 229, 0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab { animation: none !important; }
+}
+
+@media (max-width: 575.98px) {
+  .toast-msg { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }

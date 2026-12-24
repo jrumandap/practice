@@ -26,11 +26,7 @@ if (loginForm) {
   if (ssGet(AUTH_KEY) === '1') window.location.replace('main.html');
 
   const passInput = document.getElementById('password');
-  const savedUser = lsGet('rs_user');
-  if (savedUser) {
-    document.getElementById('username').value = savedUser;
-    document.getElementById('rememberMe').checked = true;
-  }
+  try { localStorage.removeItem('rs_user'); } catch (e) {}
 
   const MAX_TRIES = 5, LOCK_SEC = 30;
   const submitBtn = loginForm.querySelector('button[type="submit"]');
@@ -78,7 +74,6 @@ if (loginForm) {
     const pass = passInput.value;
 
     if (btoa(user) === 'YWRtaW4=' && btoa(pass) === 'MTIzNDU=') {
-      lsSet('rs_user', document.getElementById('rememberMe').checked ? user : '');
       ssSet(AUTH_KEY, '1');
       window.location.href = 'main.html';
     } else {
@@ -157,6 +152,14 @@ if (deviceRow) {
     fabBadge.textContent = list.length;
   }
 
+  function breakpoint(w) {
+    return w < 576 ? 'xs' : w < 768 ? 'sm' : w < 992 ? 'md' : w < 1200 ? 'lg' : w < 1400 ? 'xl' : 'xxl';
+  }
+
+  function updateEmpty() {
+    deviceRow.hidden = !currentUrl;
+  }
+
   function layout() {
     const n = items.length;
     if (!n) return;
@@ -178,10 +181,11 @@ if (deviceRow) {
       it.f.style.transform = 'scale(' + z + ')';
       it.box.style.width = Math.round(dm[i].w * z) + 'px';
       it.box.style.height = Math.round(dm[i].h * z) + 'px';
-      it.cap.textContent = it.d.name + ' · ' + dm[i].w + ' × ' + dm[i].h;
-      it.cap.hidden = n === 1;
+      it.cap.textContent = it.d.name + ' · ' + dm[i].w + ' × ' + dm[i].h + ' · ' + breakpoint(dm[i].w);
     });
-    label.textContent = (n === 1 ? dm[0].w + ' × ' + dm[0].h + ' px' : n + ' devices') + ' · ' + Math.round(z * 100) + '%';
+    const need = sideOn ? total + 24 * (n - 1) : maxW;
+    const overflow = !fitOn && need > stage.clientWidth - pad;
+    label.textContent = (n === 1 ? dm[0].w + ' × ' + dm[0].h + ' px' : n + ' devices') + ' · ' + Math.round(z * 100) + '%' + (overflow ? ' · scroll sideways' : '');
   }
 
   function startLoading() {
@@ -197,6 +201,7 @@ if (deviceRow) {
   }
 
   function applySrc() {
+    updateEmpty();
     if (!currentUrl || !items.length) return;
     startLoading();
     items.forEach(function (it) { it.f.src = currentUrl; });
@@ -498,7 +503,5 @@ if (deviceRow) {
   build();
   renderList();
   renderReport();
-  const shared = new URLSearchParams(location.search).get('url');
-  const last = shared || getHistory()[0];
-  if (last) { urlInput.value = last; loadLink(); }
+  urlInput.value = '';
 }

@@ -56,6 +56,15 @@ if (loginForm) {
       ssSet('rs_lock', String(Date.now() + LOCK_SEC * 1000));
       err.textContent = 'Too many attempts. Please wait.';
       tickLock();
+  document.getElementById('username').focus();
+
+  const capsMsg = document.getElementById('capsMsg');
+  ['keydown', 'keyup'].forEach(function (ev) {
+    passInput.addEventListener(ev, function (e) {
+      capsMsg.hidden = !(e.getModifierState && e.getModifierState('CapsLock'));
+    });
+  });
+  passInput.addEventListener('blur', function () { capsMsg.hidden = true; });
     } else {
       ssSet('rs_tries', String(tries));
       err.textContent = 'Incorrect username or password! (' + (MAX_TRIES - tries) + ' tries left)';
@@ -75,7 +84,9 @@ if (loginForm) {
 
     if (btoa(user) === 'YWRtaW4=' && btoa(pass) === 'MTIzNDU=') {
       ssSet(AUTH_KEY, '1');
-      window.location.href = 'main.html';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+      setTimeout(function () { window.location.href = 'main.html'; }, 350);
     } else {
       const err = document.getElementById('errorMsg');
       err.style.display = 'block';
@@ -241,8 +252,17 @@ if (deviceRow) {
   });
 
   function normalize(v) {
+    if (/^[a-z]:[\\/]/i.test(v)) return 'file:///' + v.replace(/\\/g, '/');
     if (/^(https?:|file:)\/\//i.test(v)) return v;
     return 'https://' + v;
+  }
+
+  function validUrl(u) {
+    try {
+      const p = new URL(u);
+      if (p.protocol === 'file:') return true;
+      return p.hostname === 'localhost' || p.hostname.indexOf('.') > 0 || /^\[.*\]$/.test(p.hostname);
+    } catch (e) { return false; }
   }
 
   function getHistory() {
@@ -324,14 +344,31 @@ if (deviceRow) {
     a.remove();
   }
 
+  let lastLoad = { url: '', at: 0 };
+
   function loadLink() {
     const v = urlInput.value.trim();
     if (!v) return;
-    currentUrl = normalize(v);
+    const u = normalize(v);
+    if (!validUrl(u)) {
+      urlInput.classList.add('is-invalid');
+      showToast("That doesn't look like a valid link");
+      return;
+    }
+    urlInput.classList.remove('is-invalid');
+    if (u === lastLoad.url && Date.now() - lastLoad.at < 800) return;
+    lastLoad = { url: u, at: Date.now() };
+    currentUrl = u;
+    urlInput.value = u;
     saveHistory(currentUrl);
     logCheck();
     applySrc();
+    if (stage.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
+
+  urlInput.addEventListener('input', function () { urlInput.classList.remove('is-invalid'); });
 
   document.getElementById('logoutBtn').addEventListener('click', function () { ssDel(AUTH_KEY); });
   document.getElementById('loadBtn').addEventListener('click', loadLink);
@@ -503,5 +540,18 @@ if (deviceRow) {
   build();
   renderList();
   renderReport();
+  let idleTimer;
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      ssDel(AUTH_KEY);
+      window.location.replace('index.html');
+    }, 30 * 60 * 1000);
+  }
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
+    document.addEventListener(ev, resetIdle, { passive: true });
+  });
+  resetIdle();
+
   urlInput.value = '';
 }

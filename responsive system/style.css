@@ -683,3 +683,7 @@ body.login-page {
 @media (max-width: 575.98px) {
   .toast-msg { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
+
+.caps-msg { margin: -0.4rem 0 0.75rem 0.25rem; font-size: 0.8rem; font-weight: 500; color: #b45309; }
+.caps-msg[hidden] { display: none; }
+[data-bs-theme="dark"] .caps-msg { color: #fbbf24; }
